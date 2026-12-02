@@ -225,7 +225,9 @@ describe("admin API", () => {
           author: "Admin",
           bodyJson: JSON.stringify({
             type: "doc",
-            content: [{ type: "youtube", attrs: { videoId: "dQw4w9WgXcQ", title: "Demo" } }],
+            content: [
+              { type: "youtube", attrs: { videoId: "dQw4w9WgXcQ", start: 996, title: "Demo" } },
+            ],
           }),
         },
       }),
@@ -234,7 +236,9 @@ describe("admin API", () => {
     expect(create.status).toBe(201)
 
     const created = (await create.json()) as { data: { body: string } }
-    expect(created.data.body).toContain('src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"')
+    expect(created.data.body).toContain(
+      'src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=996"',
+    )
 
     const invalid = await apiFetch(
       jsonRequest(`/api/admin/blogs/${blog.id}/articles`, {

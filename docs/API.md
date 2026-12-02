@@ -341,17 +341,18 @@ Un vídeo de YouTube se representa con un nodo `youtube` y el ID de 11 caractere
   "type": "youtube",
   "attrs": {
     "videoId": "dQw4w9WgXcQ",
+    "start": 996,
     "title": "Vídeo de YouTube"
   }
 }
 ```
 
-El servidor solo acepta IDs con el formato `[A-Za-z0-9_-]{11}` y lo convierte en un iframe de `youtube-nocookie.com`, sin admitir URLs arbitrarias:
+`start` es opcional y son los segundos en los que debe empezar la reproducción. El servidor solo acepta IDs con el formato `[A-Za-z0-9_-]{11}` y un `start` entero entre 0 y 86400; lo convierte en un iframe de `youtube-nocookie.com`, sin admitir URLs arbitrarias:
 
 ```html
 <iframe
   class="youtube-embed"
-  src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+  src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=996"
   title="Vídeo de YouTube"
   style="width: 100%; aspect-ratio: 16 / 9; border: 0"
   loading="lazy"

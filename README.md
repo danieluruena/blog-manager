@@ -173,7 +173,7 @@ Rutas principales:
 | `/users`                             | Gestión de usuarios (solo administrador) |
 | `/profile`                           | Perfil propio: nombre y contraseña       |
 
-El editor de artículos usa **Tiptap** con carga diferida. Guarda el documento JSON en `body_json` y el servidor genera el HTML que sirve la API pública. Permite familias tipográficas, tamaños, colores, resaltado, alineación, enlaces, imágenes, vídeos, listas, citas y código. Las imágenes y los vídeos se previsualizan en local y se suben a R2 al guardar el artículo. También permite incrustar vídeos de YouTube pegando el enlace o usando el botón de la barra de herramientas. El formulario incluye además una portada con previsualización que se muestra junto al título en el listado.
+El editor de artículos usa **Tiptap** con carga diferida. Guarda el documento JSON en `body_json` y el servidor genera el HTML que sirve la API pública. Permite familias tipográficas, tamaños, colores, resaltado, alineación, enlaces, imágenes, vídeos, listas, citas y código. Las imágenes y los vídeos se previsualizan en local y se suben a R2 al guardar el artículo. También permite incrustar vídeos de YouTube pegando el enlace (con minuto de inicio opcional) o usando el botón de la barra de herramientas. El formulario incluye además una portada con previsualización que se muestra junto al título en el listado.
 
 El editor ofrece un catálogo de **106 Google Fonts populares** con buscador, agrupadas en sans, serif, display, mono y manuscritas, además de alternativas del sistema. Las fuentes se cargan bajo demanda: solo se descarga la que se usa o se previsualiza.
 

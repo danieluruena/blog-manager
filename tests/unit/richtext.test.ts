@@ -98,7 +98,20 @@ describe("rich text rendering", () => {
     expect(html).toContain("aspect-ratio: 16 / 9")
   })
 
-  it("rechaza vídeos de YouTube con un ID o una URL no válidos", () => {
+  it("convierte un nodo de YouTube con minuto de inicio", () => {
+    const html = renderArticleHtml(
+      documentJson([
+        {
+          type: "youtube",
+          attrs: { videoId: "HBNQ-7S4cjY", start: 996 },
+        },
+      ]),
+    )
+
+    expect(html).toContain('src="https://www.youtube-nocookie.com/embed/HBNQ-7S4cjY?start=996"')
+  })
+
+  it("rechaza vídeos de YouTube con un ID, una URL o un inicio no válidos", () => {
     expect(() =>
       renderArticleHtml(
         documentJson([
@@ -110,6 +123,14 @@ describe("rich text rendering", () => {
     expect(() =>
       renderArticleHtml(documentJson([{ type: "youtube", attrs: { videoId: "corto" } }])),
     ).toThrow(ApiError)
+
+    for (const start of [-1, 1.5, "996", 999_999]) {
+      expect(() =>
+        renderArticleHtml(
+          documentJson([{ type: "youtube", attrs: { videoId: "dQw4w9WgXcQ", start } }]),
+        ),
+      ).toThrow(ApiError)
+    }
   })
 
   it("rechaza vídeos con URLs no permitidas", () => {

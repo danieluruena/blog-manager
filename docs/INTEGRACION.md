@@ -235,7 +235,7 @@ El campo `body` lo genera el servidor con una lista blanca de nodos y marcas. No
 | `a` | Enlace | `href`, `target="_blank"`, `rel="noopener noreferrer"` |
 | `img` | Imagen | `src`, `alt`, `title` |
 | `video` | Vídeo | `controls`, `playsinline`, `preload="metadata"`, `style="max-width: 100%; height: auto"`, `src`, `title` |
-| `iframe` | Vídeo de YouTube incrustado | `class="youtube-embed"`, `src` de `youtube-nocookie.com`, `title`, `style="width: 100%; aspect-ratio: 16 / 9; border: 0"`, `loading`, `allowfullscreen`, `allow`, `referrerpolicy` |
+| `iframe` | Vídeo de YouTube incrustado | `class="youtube-embed"`, `src` de `youtube-nocookie.com` (con `?start=` si se indicó minuto de inicio), `title`, `style="width: 100%; aspect-ratio: 16 / 9; border: 0"`, `loading`, `allowfullscreen`, `allow`, `referrerpolicy` |
 
 Alineaciones permitidas: `left`, `center`, `right`, `justify`.
 

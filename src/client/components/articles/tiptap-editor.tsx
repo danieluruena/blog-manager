@@ -3,7 +3,7 @@ import { CharacterCount } from "@tiptap/extension-character-count"
 import { Placeholder } from "@tiptap/extension-placeholder"
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react"
 import { articleExtensions } from "@shared/richtext"
-import { normalizeYouTubeVideoId } from "@shared/youtube"
+import { parseYouTubeVideo } from "@shared/youtube"
 import {
   AlignCenter,
   AlignJustify,
@@ -345,14 +345,17 @@ export function TiptapEditor({
         loadFontsFromHtml(event.clipboardData?.getData("text/html"))
 
         const text = event.clipboardData?.getData("text/plain")?.trim()
-        const videoId = text ? normalizeYouTubeVideoId(text) : null
+        const video = text ? parseYouTubeVideo(text) : null
 
-        if (videoId) {
+        if (video) {
           event.preventDefault()
           editorRef.current
             ?.chain()
             .focus()
-            .insertContent({ type: "youtube", attrs: { videoId } })
+            .insertContent({
+              type: "youtube",
+              attrs: { videoId: video.videoId, start: video.startSeconds },
+            })
             .run()
           return true
         }
@@ -455,14 +458,19 @@ export function TiptapEditor({
   }
 
   function saveYoutube() {
-    const videoId = normalizeYouTubeVideoId(youtubeValue)
+    const video = parseYouTubeVideo(youtubeValue)
 
-    if (!videoId) {
+    if (!video) {
       setYoutubeError("Pega un enlace de YouTube, Shorts o youtu.be válido.")
       return
     }
 
-    chain()?.insertContent({ type: "youtube", attrs: { videoId } }).run()
+    chain()
+      ?.insertContent({
+        type: "youtube",
+        attrs: { videoId: video.videoId, start: video.startSeconds },
+      })
+      .run()
     setYoutubeOpen(false)
   }
 
@@ -908,7 +916,8 @@ export function TiptapEditor({
           <DialogHeader>
             <DialogTitle>Vídeo de YouTube</DialogTitle>
             <DialogDescription>
-              Pega la URL del vídeo. También puedes pegar el enlace directamente en el editor.
+              Pega la URL del vídeo. Si incluye un minuto de inicio (por ejemplo <code>?t=996</code>
+              ), el vídeo empezará ahí. También puedes pegar el enlace directamente en el editor.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">

@@ -1,8 +1,8 @@
 import {
   DEFAULT_YOUTUBE_TITLE,
+  MAX_YOUTUBE_START_SECONDS,
   normalizeYouTubeVideoId,
-  YOUTUBE_EMBED_ORIGIN,
-  YOUTUBE_EMBED_PATH,
+  youtubeEmbedUrl,
 } from "@shared/youtube"
 
 import { ApiError } from "./apiError"
@@ -292,9 +292,25 @@ function renderNode(node: unknown, depth: number): string {
         throw new ApiError(400, "INVALID_CONTENT", "El contenido del artículo no es válido")
       }
 
+      const rawStart = current.attrs?.start
+      let start: number | null = null
+
+      if (rawStart !== undefined && rawStart !== null) {
+        if (
+          typeof rawStart !== "number" ||
+          !Number.isInteger(rawStart) ||
+          rawStart < 0 ||
+          rawStart > MAX_YOUTUBE_START_SECONDS
+        ) {
+          throw new ApiError(400, "INVALID_CONTENT", "El contenido del artículo no es válido")
+        }
+
+        start = rawStart > 0 ? rawStart : null
+      }
+
       const rawTitle = typeof current.attrs?.title === "string" ? current.attrs.title.trim() : ""
       const title = rawTitle || DEFAULT_YOUTUBE_TITLE
-      const src = `${YOUTUBE_EMBED_ORIGIN}${YOUTUBE_EMBED_PATH}${videoId}`
+      const src = youtubeEmbedUrl(videoId, start)
 
       return `<iframe class="youtube-embed" src="${src}" title="${escapeAttribute(
         title,
