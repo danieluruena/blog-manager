@@ -1,3 +1,10 @@
+import {
+  DEFAULT_YOUTUBE_TITLE,
+  MAX_YOUTUBE_START_SECONDS,
+  normalizeYouTubeVideoId,
+  youtubeEmbedUrl,
+} from "@shared/youtube"
+
 import { ApiError } from "./apiError"
 
 type RichTextMark = {
@@ -276,6 +283,38 @@ function renderNode(node: unknown, depth: number): string {
           : ""
 
       return `<video controls playsinline preload="metadata" style="max-width: 100%; height: auto" src="${escapeAttribute(src)}"${title}></video>`
+    }
+    case "youtube": {
+      const rawId = typeof current.attrs?.videoId === "string" ? current.attrs.videoId : ""
+      const videoId = normalizeYouTubeVideoId(rawId)
+
+      if (!videoId) {
+        throw new ApiError(400, "INVALID_CONTENT", "El contenido del artículo no es válido")
+      }
+
+      const rawStart = current.attrs?.start
+      let start: number | null = null
+
+      if (rawStart !== undefined && rawStart !== null) {
+        if (
+          typeof rawStart !== "number" ||
+          !Number.isInteger(rawStart) ||
+          rawStart < 0 ||
+          rawStart > MAX_YOUTUBE_START_SECONDS
+        ) {
+          throw new ApiError(400, "INVALID_CONTENT", "El contenido del artículo no es válido")
+        }
+
+        start = rawStart > 0 ? rawStart : null
+      }
+
+      const rawTitle = typeof current.attrs?.title === "string" ? current.attrs.title.trim() : ""
+      const title = rawTitle || DEFAULT_YOUTUBE_TITLE
+      const src = youtubeEmbedUrl(videoId, start)
+
+      return `<iframe class="youtube-embed" src="${src}" title="${escapeAttribute(
+        title,
+      )}" style="width: 100%; aspect-ratio: 16 / 9; border: 0" loading="lazy" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin"></iframe>`
     }
     default:
       throw new ApiError(400, "INVALID_CONTENT", "El contenido del artículo no es válido")

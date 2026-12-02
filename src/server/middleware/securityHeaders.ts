@@ -25,7 +25,7 @@ export function contentSecurityPolicy(hostname: string): string {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    "frame-src 'none'",
+    "frame-src 'self' https://www.youtube-nocookie.com",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
   ]

@@ -49,6 +49,7 @@ describe("security hardening", () => {
     expect(production).toContain("upgrade-insecure-requests")
     expect(production).toContain("frame-ancestors 'none'")
     expect(production).toContain("object-src 'none'")
+    expect(production).toContain("frame-src 'self' https://www.youtube-nocookie.com")
     expect(production).toContain("https://fonts.gstatic.com")
 
     const local = contentSecurityPolicy("localhost")
