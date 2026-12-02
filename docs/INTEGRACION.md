@@ -79,6 +79,7 @@ La versión (`v1`) forma parte de la ruta. Los cambios compatibles (añadir camp
 | `slug` | string | Slug único dentro del blog |
 | `excerpt` | string | Descripción corta; puede estar vacía |
 | `coverImage` | string \| null | URL absoluta de la portada |
+| `coverPosition` | `{ x, y }` | Encuadre de la portada en porcentajes enteros `0`-`100`; `{ "x": 50, "y": 50 }` por defecto |
 | `author` | string | Autor visible |
 | `status` | `published` \| `featured` | Estado público del artículo |
 | `createdAt` | ISO 8601 | Fecha de creación |
@@ -140,6 +141,7 @@ GET /api/public/v1/blogs/:blogSlug/articles?limit=10&cursor=<opaco>&featured=tru
       "slug": "como-empezar",
       "excerpt": "Una introducción breve.",
       "coverImage": "https://blog-manager.dennis14756.workers.dev/media/<blogId>/<uuid>.webp",
+      "coverPosition": { "x": 50, "y": 50 },
       "author": "Daniel",
       "status": "featured",
       "createdAt": "2026-11-03T10:00:00.000Z",
@@ -171,6 +173,7 @@ GET /api/public/v1/blogs/:blogSlug/articles/:articleSlug
     "slug": "como-empezar",
     "excerpt": "Una introducción breve.",
     "coverImage": "https://blog-manager.dennis14756.workers.dev/media/<blogId>/<uuid>.webp",
+    "coverPosition": { "x": 50, "y": 50 },
     "author": "Daniel",
     "status": "published",
     "createdAt": "2026-11-03T10:00:00.000Z",
@@ -277,7 +280,7 @@ Si el contenido usa una familia como `font-family: Lora, Georgia, serif`, la pá
 | La API aporta | Tu web aporta |
 |---|---|
 | Título, slug, extracto, autor y fechas | Layout, tarjetas, grid, navegación |
-| Portada (URL) | Tamaño, recorte, relación de aspecto, lazy loading |
+| Portada (URL + `coverPosition`) | Tamaño, recorte visual, relación de aspecto, lazy loading. Aplica el encuadre con `object-position`. |
 | `body` HTML semántico | Ancho de lectura, tipografía base, colores, espaciado |
 | Estilos inline del formato del editor | El resto de la hoja de estilos |
 | URLs de imágenes y vídeos | Presentación, `border-radius`, sombras, etc. |
@@ -376,7 +379,15 @@ function Article({ article }: { article: PublicArticle }) {
         </p>
       </header>
 
-      {article.coverImage ? <img src={article.coverImage} alt="" /> : null}
+      {article.coverImage ? (
+        <img
+          src={article.coverImage}
+          alt=""
+          style={{
+            objectPosition: `${article.coverPosition.x}% ${article.coverPosition.y}%`,
+          }}
+        />
+      ) : null}
 
       {/* El HTML lo genera y sanitiza el servidor. */}
       <div className="post-body" dangerouslySetInnerHTML={{ __html: article.body }} />
@@ -396,6 +407,7 @@ function Article({ article }: { article: PublicArticle }) {
 - Los vídeos admiten `Range`: se pueden reproducir y buscar sin descargar el archivo completo. Las respuestas con `Range` no se cachean.
 - Usa siempre las URLs que devuelve la API. No construyas ni reescribas las rutas de medios.
 - `coverImage` puede ser `null`; muestra un placeholder o simplemente omite la imagen.
+- Aplica `object-position` con los porcentajes `coverPosition.x` y `coverPosition.y` a la portada cuando la recortes visualmente con `object-fit: cover`. Así se respeta el encuadre elegido en el editor. La imagen original no está recortada.
 
 ---
 

@@ -79,6 +79,8 @@ export async function getRecentArticles(db: Database, limit = 5): Promise<Recent
       slug: articles.slug,
       excerpt: articles.excerpt,
       coverImage: articles.coverImage,
+      coverPositionX: articles.coverPositionX,
+      coverPositionY: articles.coverPositionY,
       author: articles.author,
       status: articles.status,
       createdAt: articles.createdAt,

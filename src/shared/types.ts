@@ -31,6 +31,12 @@ export type PaginatedResponse<T> = {
   meta: PaginatedMeta
 }
 
+/** Punto de encuadre de la portada, en porcentajes (0-100). */
+export type CoverPosition = {
+  x: number
+  y: number
+}
+
 export type UserDto = {
   id: string
   email: string
@@ -95,6 +101,7 @@ export type ArticleSummaryDto = {
   slug: string
   excerpt: string
   coverImage: string | null
+  coverPosition: CoverPosition
   author: string
   status: ArticleStatus
   createdAt: string

@@ -850,12 +850,13 @@ export function TiptapEditor({
         ref={fileInputRef}
         type="file"
         accept="image/jpeg,image/png,image/webp,image/avif"
+        multiple
         className="hidden"
         onChange={(event) => {
-          const file = event.target.files?.[event.target.files.length - 1]
+          const files = Array.from(event.target.files ?? [])
 
-          if (file) {
-            void insertImages([file])
+          if (files.length > 0) {
+            void insertImages(files)
           }
 
           event.target.value = ""
