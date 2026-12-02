@@ -108,10 +108,9 @@
   min-height: 100%;
 }
 
-/* Los iframes de YouTube no capturan clics mientras se edita. */
+/* El iframe de YouTube es reproducible también dentro del editor. */
 .ProseMirror .youtube-embed {
   display: block;
-  pointer-events: none;
   border-radius: 0.5rem;
 }
 
