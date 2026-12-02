@@ -5,6 +5,7 @@ import { TextStyleKit } from "@tiptap/extension-text-style"
 import { StarterKit } from "@tiptap/starter-kit"
 
 import { Video } from "./video"
+import { YouTube } from "./youtube-node"
 
 /** Extensiones compartidas por el editor y el renderizador de HTML. */
 export const articleExtensions = [
@@ -17,6 +18,7 @@ export const articleExtensions = [
   Highlight.configure({ multicolor: true }),
   Image,
   Video,
+  YouTube,
 ]
 
 export const EMPTY_RICH_TEXT_JSON = JSON.stringify({
