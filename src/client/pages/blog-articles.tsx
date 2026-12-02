@@ -390,6 +390,9 @@ export function BlogArticlesPage() {
                             alt=""
                             loading="lazy"
                             className="size-full object-cover"
+                            style={{
+                              objectPosition: `${article.coverPosition.x}% ${article.coverPosition.y}%`,
+                            }}
                           />
                         ) : (
                           <div className="flex size-full items-center justify-center text-muted-foreground">
@@ -457,6 +460,9 @@ export function BlogArticlesPage() {
                                     alt=""
                                     loading="lazy"
                                     className="size-full object-cover"
+                                    style={{
+                                      objectPosition: `${article.coverPosition.x}% ${article.coverPosition.y}%`,
+                                    }}
                                   />
                                 ) : (
                                   <div className="flex size-full items-center justify-center text-muted-foreground">

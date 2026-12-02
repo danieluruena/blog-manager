@@ -299,6 +299,7 @@ Crear artículo:
   "author": "Daniel",
   "bodyJson": "{\"type\":\"doc\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Introducción\"}]}]}",
   "coverImage": "https://<worker>.workers.dev/media/<blogId>/<uuid>.webp",
+  "coverPosition": { "x": 50, "y": 50 },
   "status": "draft",
   "publishedAt": null
 }
@@ -362,6 +363,8 @@ Un vídeo de YouTube se representa con un nodo `youtube` y el ID de 11 caractere
 ```
 
 `coverImage` es opcional y acepta una URL `http(s)` o una ruta absoluta. Normalmente será la URL devuelta por el endpoint de medios. En un `PATCH`, `null` elimina la portada y omitirlo deja la actual. La portada se asocia al artículo y se elimina de R2 y D1 cuando se reemplaza, se quita o se borra el artículo.
+
+`coverPosition` es opcional y define el encuadre de la portada con dos porcentajes enteros de `0` a `100`: `x` (horizontal) e `y` (vertical). Por defecto es `{ "x": 50, "y": 50 }` (centro). No recorta ni modifica el archivo: solo indica qué parte de la imagen debe verse cuando se muestra con una relación de aspecto distinta. La API pública lo devuelve para que la web aplique `object-position: x% y%`. En un `PATCH`, omitirlo conserva el encuadre actual.
 
 Reglas:
 
@@ -475,6 +478,7 @@ Respuesta:
       "slug": "como-empezar",
       "excerpt": "Una introducción breve.",
       "coverImage": "https://<worker>.workers.dev/media/<blogId>/<uuid>.webp",
+      "coverPosition": { "x": 50, "y": 50 },
       "author": "Daniel",
       "status": "featured",
       "createdAt": "2026-11-03T10:00:00.000Z",
@@ -498,6 +502,7 @@ Detalle de artículo:
     "slug": "como-empezar",
     "excerpt": "Una introducción breve",
     "coverImage": "https://<worker>.workers.dev/media/<blogId>/<uuid>.webp",
+    "coverPosition": { "x": 50, "y": 50 },
     "author": "Daniel",
     "status": "published",
     "body": "<p>Texto con <span style=\"color: #dc2626; font-family: Lora, Georgia, serif\">estilo</span>.</p>",
@@ -513,7 +518,7 @@ Detalle de artículo:
 }
 ```
 
-El campo `body` ya es HTML seguro generado en el servidor: la web consumidora puede insertarlo directamente sin volver a renderizar markdown. Puede incluir imágenes y vídeos con URLs absolutas. `coverImage` es la miniatura del artículo y puede ser `null`.
+El campo `body` ya es HTML seguro generado en el servidor: la web consumidora puede insertarlo directamente sin volver a renderizar markdown. Puede incluir imágenes y vídeos con URLs absolutas. `coverImage` es la miniatura del artículo y puede ser `null`; `coverPosition` indica el encuadre con `x` e `y` de `0` a `100`.
 
 ### Fuentes en las webs consumidoras
 

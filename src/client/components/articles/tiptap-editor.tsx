@@ -194,14 +194,27 @@ export function TiptapEditor({
       return
     }
 
+    const sources: string[] = []
+
     for (const file of files) {
       try {
-        const url = await onUploadImageRef.current(file)
-        current.chain().focus().setImage({ src: url }).run()
+        sources.push(await onUploadImageRef.current(file))
       } catch {
         // El toast de error lo muestra el manejador de subida.
       }
     }
+
+    if (sources.length === 0 || current.isDestroyed) {
+      return
+    }
+
+    // Se insertan en una sola transacción: insertar de una en una deja la
+    // selección sobre la imagen anterior y la siguiente la reemplazaría.
+    current
+      .chain()
+      .focus()
+      .insertContent(sources.map((src) => ({ type: "image" as const, attrs: { src } })))
+      .run()
   }
 
   function replaceVideoSrc(editor: Editor, previousSrc: string, nextSrc: string): boolean {
@@ -850,12 +863,13 @@ export function TiptapEditor({
         ref={fileInputRef}
         type="file"
         accept="image/jpeg,image/png,image/webp,image/avif"
+        multiple
         className="hidden"
         onChange={(event) => {
-          const file = event.target.files?.[event.target.files.length - 1]
+          const files = Array.from(event.target.files ?? [])
 
-          if (file) {
-            void insertImages([file])
+          if (files.length > 0) {
+            void insertImages(files)
           }
 
           event.target.value = ""

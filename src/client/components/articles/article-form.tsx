@@ -112,6 +112,7 @@ export function ArticleForm({
   const title = useWatch({ control: form.control, name: "title" })
   const excerpt = useWatch({ control: form.control, name: "excerpt" })
   const coverImage = useWatch({ control: form.control, name: "coverImage" })
+  const coverPosition = useWatch({ control: form.control, name: "coverPosition" })
   const isDirty = form.formState.isDirty
 
   const mutation = useMutation({
@@ -502,12 +503,17 @@ export function ArticleForm({
                       <FormLabel>Portada</FormLabel>
                       <CoverImageField
                         value={field.value}
+                        position={coverPosition}
                         disabled={isBusy}
                         onChange={field.onChange}
+                        onPositionChange={(position) =>
+                          form.setValue("coverPosition", position, { shouldDirty: true })
+                        }
                         onSelect={stageImage}
                       />
                       <FormDescription>
-                        Se muestra junto al título en los listados y en la API pública.
+                        Arrastra la portada para ajustar el encuadre. Se usa en los listados y en la
+                        API pública; la imagen original no se recorta.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -554,6 +560,7 @@ export function ArticleForm({
                         title={title}
                         description={excerpt}
                         coverImage={coverImage ?? null}
+                        coverPosition={coverPosition}
                       />
                     </div>
                     <div className="min-w-0 space-y-1.5">
@@ -565,6 +572,7 @@ export function ArticleForm({
                         title={title}
                         description={excerpt}
                         coverImage={coverImage ?? null}
+                        coverPosition={coverPosition}
                       />
                     </div>
                   </div>

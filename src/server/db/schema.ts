@@ -97,6 +97,8 @@ export const articles = sqliteTable(
     body: text("body").notNull().default(""),
     bodyJson: text("body_json"),
     coverImage: text("cover_image"),
+    coverPositionX: integer("cover_position_x").notNull().default(50),
+    coverPositionY: integer("cover_position_y").notNull().default(50),
     status: text("status", { enum: articleStatusValues }).notNull().default("draft"),
     createdAt: text("created_at").notNull(),
     publishedAt: text("published_at"),

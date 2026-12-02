@@ -4,6 +4,7 @@ import { EMPTY_RICH_TEXT_JSON } from "@shared/richtext"
 import type { ArticleDto } from "@shared/types"
 import { z } from "zod"
 
+import { DEFAULT_COVER_POSITION } from "./cover-position"
 import { fromDateTimeLocal, toDateTimeLocal } from "./datetime"
 
 const articleSlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -35,6 +36,10 @@ export const articleFormSchema = z.object({
     .min(1, "El contenido es obligatorio")
     .max(1_000_000, "El contenido es demasiado largo"),
   coverImage: z.string().max(2048, "La URL de la portada es demasiado larga").nullable(),
+  coverPosition: z.object({
+    x: z.number().int().min(0).max(100),
+    y: z.number().int().min(0).max(100),
+  }),
 })
 
 export type ArticleFormValues = z.infer<typeof articleFormSchema>
@@ -52,6 +57,7 @@ export function toFormValues(
     publishedAt: toDateTimeLocal(article?.publishedAt),
     bodyJson: article?.bodyJson ?? EMPTY_RICH_TEXT_JSON,
     coverImage: article?.coverImage ?? null,
+    coverPosition: article?.coverPosition ?? DEFAULT_COVER_POSITION,
   }
 }
 
@@ -63,6 +69,7 @@ export function toInput(values: ArticleFormValues, status: ArticleStatus): Artic
     author: values.author,
     bodyJson: values.bodyJson,
     coverImage: values.coverImage,
+    coverPosition: values.coverPosition,
     status,
     publishedAt: fromDateTimeLocal(values.publishedAt),
   }

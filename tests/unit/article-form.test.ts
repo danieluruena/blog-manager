@@ -16,6 +16,7 @@ const article: ArticleDto = {
   slug: "articulo-de-prueba",
   excerpt: "Un resumen",
   coverImage: "https://blog-manager.example.com/media/blog/portada.webp",
+  coverPosition: { x: 30, y: 70 },
   author: "Daniel",
   status: "published",
   body: "<h1>Hola</h1>",
@@ -45,6 +46,7 @@ describe("article form", () => {
       publishedAt: "",
       bodyJson: EMPTY_RICH_TEXT_JSON,
       coverImage: null,
+      coverPosition: { x: 50, y: 50 },
     })
 
     const values = toFormValues(article, "Admin")
@@ -53,6 +55,7 @@ describe("article form", () => {
     expect(values.author).toBe(article.author)
     expect(values.status).toBe("published")
     expect(values.coverImage).toBe(article.coverImage)
+    expect(values.coverPosition).toEqual({ x: 30, y: 70 })
     expect(values.publishedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
   })
 
@@ -64,6 +67,7 @@ describe("article form", () => {
     expect(input.publishedAt).toBeNull()
     expect(input.status).toBe("draft")
     expect(input.coverImage).toBeNull()
+    expect(input.coverPosition).toEqual({ x: 50, y: 50 })
   })
 
   it("incluye el slug y la fecha cuando están presentes", () => {

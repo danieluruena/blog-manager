@@ -1,23 +1,40 @@
-import { ImagePlus, Loader2, RefreshCw, Trash2 } from "lucide-react"
-import { useRef, useState } from "react"
+import type { CoverPosition } from "@shared/types"
+import { Crosshair, ImagePlus, Loader2, Move, RefreshCw, Trash2 } from "lucide-react"
+import { useRef, useState, type PointerEvent as ReactPointerEvent, type KeyboardEvent } from "react"
 
+import {
+  DEFAULT_COVER_POSITION,
+  dragCoverPosition,
+  nudgeCoverPosition,
+} from "../../lib/cover-position"
 import { Button } from "../ui/button"
 
 type CoverImageFieldProps = {
   value: string | null
+  position: CoverPosition
   disabled?: boolean
   onChange: (value: string | null) => void
+  onPositionChange: (position: CoverPosition) => void
   onSelect: (file: File) => Promise<string>
 }
 
 export function CoverImageField({
   value,
+  position,
   disabled = false,
   onChange,
+  onPositionChange,
   onSelect,
 }: CoverImageFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const dragRef = useRef<{
+    pointerX: number
+    pointerY: number
+    position: CoverPosition
+  } | null>(null)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [isDragging, setIsDragging] = useState(false)
   const isBusy = disabled || isProcessing
 
   async function handleFile(file: File | undefined): Promise<void> {
@@ -36,6 +53,7 @@ export function CoverImageField({
       }
 
       onChange(url)
+      onPositionChange(DEFAULT_COVER_POSITION)
     } catch {
       // onSelect ya muestra el error de optimización.
     } finally {
@@ -53,10 +71,70 @@ export function CoverImageField({
     }
 
     onChange(null)
+    onPositionChange(DEFAULT_COVER_POSITION)
+  }
+
+  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
+    if (isBusy || (event.target as HTMLElement).closest("button")) {
+      return
+    }
+
+    event.currentTarget.setPointerCapture(event.pointerId)
+    dragRef.current = {
+      pointerX: event.clientX,
+      pointerY: event.clientY,
+      position,
+    }
+    setIsDragging(true)
+  }
+
+  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>): void {
+    const drag = dragRef.current
+    const frame = frameRef.current
+
+    if (!drag || !frame) {
+      return
+    }
+
+    const rect = frame.getBoundingClientRect()
+    const next = dragCoverPosition(
+      drag.position,
+      event.clientX - drag.pointerX,
+      event.clientY - drag.pointerY,
+      rect.width,
+      rect.height,
+    )
+
+    if (next.x !== position.x || next.y !== position.y) {
+      onPositionChange(next)
+    }
+  }
+
+  function onPointerEnd(): void {
+    dragRef.current = null
+    setIsDragging(false)
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    const step = event.shiftKey ? 10 : 2
+    const deltas: Record<string, CoverPosition> = {
+      ArrowLeft: { x: -step, y: 0 },
+      ArrowRight: { x: step, y: 0 },
+      ArrowUp: { x: 0, y: -step },
+      ArrowDown: { x: 0, y: step },
+    }
+    const delta = deltas[event.key]
+
+    if (!delta) {
+      return
+    }
+
+    event.preventDefault()
+    onPositionChange(nudgeCoverPosition(position, delta.x, delta.y))
   }
 
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-2xl space-y-1.5">
       <input
         ref={inputRef}
         type="file"
@@ -69,13 +147,46 @@ export function CoverImageField({
       />
 
       {value ? (
-        <div className="relative overflow-hidden rounded-lg border border-line bg-surface-2">
+        <div
+          ref={frameRef}
+          role="group"
+          aria-label="Encuadre de la portada. Arrastra o usa las flechas para mover la imagen."
+          tabIndex={0}
+          title="Arrastra para ajustar el encuadre · flechas para moverlo"
+          className={`relative overflow-hidden rounded-lg border border-line bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand ${
+            isBusy ? "" : isDragging ? "cursor-grabbing" : "cursor-grab"
+          }`}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerEnd}
+          onPointerCancel={onPointerEnd}
+          onKeyDown={onKeyDown}
+        >
           <img
             src={value}
             alt="Portada del artículo"
-            className="aspect-video w-full object-cover"
+            draggable={false}
+            className="aspect-video w-full touch-none object-cover select-none"
+            style={{ objectPosition: `${position.x}% ${position.y}%` }}
           />
+          <span className="pointer-events-none absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] font-medium text-white/90">
+            <Move className="size-3" />
+            Arrastra para encuadrar
+          </span>
           <div className="absolute inset-x-0 bottom-0 flex justify-end gap-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="xs"
+              onClick={() => onPositionChange(DEFAULT_COVER_POSITION)}
+              disabled={
+                isBusy ||
+                (position.x === DEFAULT_COVER_POSITION.x && position.y === DEFAULT_COVER_POSITION.y)
+              }
+            >
+              <Crosshair className="size-3" />
+              Centrar
+            </Button>
             <Button
               type="button"
               variant="secondary"

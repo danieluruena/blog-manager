@@ -91,6 +91,8 @@ export async function createArticleForBlog(
     body: bodyHtml,
     bodyJson: input.bodyJson,
     coverImage,
+    coverPositionX: input.coverPosition.x,
+    coverPositionY: input.coverPosition.y,
     status: input.status,
     publishedAt: resolvePublishedAt(input.status, input.publishedAt, null),
     createdAt: timestamp,
@@ -166,6 +168,9 @@ export async function updateArticleForBlog(
     ...(input.author !== undefined ? { author: input.author } : {}),
     ...(bodyHtml !== null ? { body: bodyHtml, bodyJson: input.bodyJson } : {}),
     ...(input.coverImage !== undefined ? { coverImage } : {}),
+    ...(input.coverPosition !== undefined
+      ? { coverPositionX: input.coverPosition.x, coverPositionY: input.coverPosition.y }
+      : {}),
     ...(input.status !== undefined ? { status: input.status } : {}),
     ...(input.publishedAt !== undefined || isVisibleStatus(status)
       ? { publishedAt: resolvePublishedAt(status, input.publishedAt, article.publishedAt) }

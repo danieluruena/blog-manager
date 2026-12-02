@@ -135,6 +135,14 @@ Tras aplicar la migración en producción:
    (los administradores no los necesitan).
 4. Verifica que `/blogs` y `/` siguen funcionando con el administrador.
 
+### Migración 0005 — encuadre de portada
+
+`0005_article_cover_position.sql` añade `articles.cover_position_x` y
+`articles.cover_position_y` (`integer`, por defecto `50`). Guardan el encuadre de
+la portada en porcentajes de `0` a `100`; las portadas existentes quedan
+centradas. No se recorta ningún archivo: el encuadre se aplica con
+`object-position` en el panel y en la API pública (`coverPosition`).
+
 ## Copias de seguridad
 
 ### D1
