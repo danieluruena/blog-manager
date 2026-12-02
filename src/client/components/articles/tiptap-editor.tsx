@@ -103,6 +103,17 @@ function normalizeUrl(value: string): string {
   return `https://${url}`
 }
 
+function formatVideoTime(totalSeconds: number): string {
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+  const padded = (value: number) => String(value).padStart(2, "0")
+
+  return hours > 0
+    ? `${hours}:${padded(minutes)}:${padded(seconds)}`
+    : `${minutes}:${padded(seconds)}`
+}
+
 function ToolbarButton({
   label,
   active = false,
@@ -432,6 +443,7 @@ export function TiptapEditor({
 
   const chain = () => editor?.chain().focus()
   const disabled = !editor
+  const youtubePreview = youtubeValue.trim() ? parseYouTubeVideo(youtubeValue) : null
 
   function openLinkDialog() {
     const href = (editor?.getAttributes("link").href as string | undefined) ?? ""
@@ -940,6 +952,13 @@ export function TiptapEditor({
             {youtubeError ? (
               <p role="alert" className="text-sm text-danger">
                 {youtubeError}
+              </p>
+            ) : null}
+            {youtubePreview?.startSeconds ? (
+              <p className="text-xs text-muted-foreground">
+                Empezará en{" "}
+                <span className="font-mono">{formatVideoTime(youtubePreview.startSeconds)}</span> (
+                {youtubePreview.startSeconds} s).
               </p>
             ) : null}
           </div>
