@@ -113,6 +113,9 @@ export function ArticleEditorPage() {
             src={currentArticle.coverImage}
             alt=""
             className="max-h-72 w-full rounded-xl border border-line object-cover"
+            style={{
+              objectPosition: `${currentArticle.coverPosition.x}% ${currentArticle.coverPosition.y}%`,
+            }}
           />
         ) : null}
 

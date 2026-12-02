@@ -19,6 +19,11 @@ const coverImageSchema = z
   )
   .nullable()
 
+const coverPositionSchema = z.object({
+  x: z.number().int().min(0).max(100),
+  y: z.number().int().min(0).max(100),
+})
+
 const articleBaseSchema = z.object({
   title: z
     .string()
@@ -37,6 +42,7 @@ const articleBaseSchema = z.object({
     .min(1, "El contenido es obligatorio")
     .max(1_000_000, "El contenido es demasiado largo"),
   coverImage: coverImageSchema,
+  coverPosition: coverPositionSchema,
   status: z.enum(articleStatusValues, { message: "Estado inválido" }),
   publishedAt: isoDateSchema.nullable().optional(),
 })
@@ -44,6 +50,7 @@ const articleBaseSchema = z.object({
 export const articleCreateSchema = articleBaseSchema.extend({
   excerpt: articleBaseSchema.shape.excerpt.default(""),
   coverImage: articleBaseSchema.shape.coverImage.default(null),
+  coverPosition: coverPositionSchema.default({ x: 50, y: 50 }),
   status: articleBaseSchema.shape.status.default("draft"),
 })
 

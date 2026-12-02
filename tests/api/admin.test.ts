@@ -258,6 +258,48 @@ describe("admin API", () => {
     expect(invalid.status).toBe(400)
   })
 
+  it("guarda y valida el encuadre de la portada", async () => {
+    const { adminCookie } = await setupAdmin()
+    const blog = await createTestBlog({ name: "Blog de encuadre" })
+
+    const create = await apiFetch(
+      jsonRequest(`/api/admin/blogs/${blog.id}/articles`, {
+        method: "POST",
+        cookie: adminCookie,
+        body: {
+          title: "Encuadre",
+          author: "Admin",
+          bodyJson: richTextJson("Hola"),
+          coverImage: "https://media.example.com/portada.webp",
+          coverPosition: { x: 20, y: 80 },
+        },
+      }),
+    )
+
+    expect(create.status).toBe(201)
+
+    const created = (await create.json()) as {
+      data: { coverPosition: { x: number; y: number } }
+    }
+
+    expect(created.data.coverPosition).toEqual({ x: 20, y: 80 })
+
+    const invalid = await apiFetch(
+      jsonRequest(`/api/admin/blogs/${blog.id}/articles`, {
+        method: "POST",
+        cookie: adminCookie,
+        body: {
+          title: "Encuadre inválido",
+          author: "Admin",
+          bodyJson: richTextJson("Hola"),
+          coverPosition: { x: 101, y: 50 },
+        },
+      }),
+    )
+
+    expect(invalid.status).toBe(400)
+  })
+
   it("gestiona artículos, publica y bloquea el borrado del blog", async () => {
     const { adminCookie } = await setupAdmin()
     const blog = await createTestBlog({ name: "Blog con artículos" })

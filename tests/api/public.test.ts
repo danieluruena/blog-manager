@@ -144,11 +144,17 @@ describe("public API", () => {
     expect(detail.status).toBe(200)
 
     const body = (await detail.json()) as {
-      data: { body: string; coverImage: string | null; blog: { slug: string } }
+      data: {
+        body: string
+        coverImage: string | null
+        coverPosition: { x: number; y: number }
+        blog: { slug: string }
+      }
     }
 
     expect(body.data.body).toContain("<p>Cuerpo del artículo</p>")
     expect(body.data.coverImage).toBe("https://media.example.com/portada.webp")
+    expect(body.data.coverPosition).toEqual({ x: 50, y: 50 })
     expect(body.data.blog.slug).toBe("pagina-a")
 
     for (const slug of ["borrador", "oculto", "otro-articulo"]) {
