@@ -108,6 +108,18 @@
   min-height: 100%;
 }
 
+/* Los iframes de YouTube no capturan clics mientras se edita. */
+.ProseMirror .youtube-embed {
+  display: block;
+  pointer-events: none;
+  border-radius: 0.5rem;
+}
+
+.ProseMirror .youtube-embed.ProseMirror-selectednode {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
 .tiptap > * + * {
   margin-top: 0.75rem;
 }

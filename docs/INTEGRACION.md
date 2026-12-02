@@ -215,7 +215,7 @@ El campo `status` se incluye para que la web pueda destacar los `featured`. Un a
 
 ## 6. Contrato del HTML del artículo
 
-El campo `body` lo genera el servidor con una lista blanca de nodos y marcas. No contiene scripts, `iframe`, hojas de estilo ni manejadores de eventos.
+El campo `body` lo genera el servidor con una lista blanca de nodos y marcas. No contiene scripts, hojas de estilo ni manejadores de eventos; el único `iframe` permitido es el de los vídeos de YouTube incrustados, generado siempre por el servidor a partir de un ID validado.
 
 ### 6.1. Etiquetas permitidas
 
@@ -235,18 +235,22 @@ El campo `body` lo genera el servidor con una lista blanca de nodos y marcas. No
 | `a` | Enlace | `href`, `target="_blank"`, `rel="noopener noreferrer"` |
 | `img` | Imagen | `src`, `alt`, `title` |
 | `video` | Vídeo | `controls`, `playsinline`, `preload="metadata"`, `style="max-width: 100%; height: auto"`, `src`, `title` |
+| `iframe` | Vídeo de YouTube incrustado | `class="youtube-embed"`, `src` de `youtube-nocookie.com`, `title`, `style="width: 100%; aspect-ratio: 16 / 9; border: 0"`, `loading`, `allowfullscreen`, `allow`, `referrerpolicy` |
 
 Alineaciones permitidas: `left`, `center`, `right`, `justify`.
 
 ### 6.2. Qué no aparece nunca
 
-- `<script>`, `<style>`, `<iframe>`, `<object>`, `<embed>`, `<form>`.
+- `<script>`, `<style>`, `<object>`, `<embed>`, `<form>`.
+- `<iframe>` de cualquier origen distinto de `https://www.youtube-nocookie.com`. El iframe de YouTube solo se genera a partir del ID validado del nodo `youtube`.
 - Atributos `on*` (`onclick`, `onerror`, etc.).
 - URLs `javascript:`.
 - Clases o identificadores arbitrarios.
 - HTML introducido por el usuario sin escapar: el texto se escapa y se reconstruye.
 
 Por eso `body` se puede insertar directamente en el DOM. Aun así, si tu framework lo permite, es recomendable hacerlo en un contenedor aislado y con el resto de la página bajo tu control.
+
+Si tu web usa una Content Security Policy, añade `https://www.youtube-nocookie.com` a `frame-src` para que los vídeos incrustados puedan cargarse.
 
 ### 6.3. Estilos inline
 
@@ -256,6 +260,7 @@ El editor permite aplicar formato al texto. Eso se traduce en estilos inline con
 - `span` puede llevar `color`, `font-family`, `font-size` y `background-color`;
 - `mark` puede llevar `background-color`;
 - `video` lleva un `max-width: 100%; height: auto` para no desbordar.
+- `iframe` lleva `width: 100%; aspect-ratio: 16 / 9; border: 0` para mantener el formato panorámico.
 
 Los valores se validan (colores, tamaños y familias con formato seguro). No se admiten expresiones arbitrarias de CSS.
 
@@ -326,7 +331,8 @@ Puedes envolver el contenido en una clase propia y estilizar las etiquetas del c
 }
 
 .post-body img,
-.post-body video {
+.post-body video,
+.post-body iframe {
   max-width: 100%;
   height: auto;
   border-radius: 12px;

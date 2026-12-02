@@ -77,6 +77,41 @@ describe("rich text rendering", () => {
     expect(html).toContain("max-width: 100%")
   })
 
+  it("convierte un nodo de YouTube en un iframe restringido", () => {
+    const html = renderArticleHtml(
+      documentJson([
+        {
+          type: "youtube",
+          attrs: {
+            videoId: "dQw4w9WgXcQ",
+            title: "Demo <x>",
+          },
+        },
+      ]),
+    )
+
+    expect(html).toContain("<iframe")
+    expect(html).toContain('src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"')
+    expect(html).toContain('title="Demo &lt;x&gt;"')
+    expect(html).toContain("allowfullscreen")
+    expect(html).toContain('loading="lazy"')
+    expect(html).toContain("aspect-ratio: 16 / 9")
+  })
+
+  it("rechaza vídeos de YouTube con un ID o una URL no válidos", () => {
+    expect(() =>
+      renderArticleHtml(
+        documentJson([
+          { type: "youtube", attrs: { videoId: "https://evil.example/embed/dQw4w9WgXcQ" } },
+        ]),
+      ),
+    ).toThrow(ApiError)
+
+    expect(() =>
+      renderArticleHtml(documentJson([{ type: "youtube", attrs: { videoId: "corto" } }])),
+    ).toThrow(ApiError)
+  })
+
   it("rechaza vídeos con URLs no permitidas", () => {
     expect(() =>
       renderArticleHtml(

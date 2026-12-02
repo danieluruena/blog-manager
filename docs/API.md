@@ -309,7 +309,7 @@ Crear artículo:
 - `bodyJson`: fuente de verdad editable.
 - `body`: HTML generado, listo para servir en la API pública.
 
-El HTML solo admite párrafos, títulos (`h1`–`h3`), listas, citas, código, enlaces, imágenes, vídeos, separadores y las marcas de negrita, cursiva, subrayado, tachado, código, resaltado, color de texto, familia y tamaño de fuente, además de la alineación. Cualquier nodo o atributo fuera de esa lista responde `400 INVALID_CONTENT`.
+El HTML solo admite párrafos, títulos (`h1`–`h3`), listas, citas, código, enlaces, imágenes, vídeos, vídeos incrustados de YouTube, separadores y las marcas de negrita, cursiva, subrayado, tachado, código, resaltado, color de texto, familia y tamaño de fuente, además de la alineación. Cualquier nodo o atributo fuera de esa lista responde `400 INVALID_CONTENT`.
 
 Un documento mínimo válido es:
 
@@ -333,6 +333,32 @@ Un vídeo se representa con un nodo `video`:
 ```
 
 El servidor lo convierte en `<video controls playsinline preload="metadata" style="max-width: 100%; height: auto" src="…"></video>`.
+
+Un vídeo de YouTube se representa con un nodo `youtube` y el ID de 11 caracteres:
+
+```json
+{
+  "type": "youtube",
+  "attrs": {
+    "videoId": "dQw4w9WgXcQ",
+    "title": "Vídeo de YouTube"
+  }
+}
+```
+
+El servidor solo acepta IDs con el formato `[A-Za-z0-9_-]{11}` y lo convierte en un iframe de `youtube-nocookie.com`, sin admitir URLs arbitrarias:
+
+```html
+<iframe
+  class="youtube-embed"
+  src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+  title="Vídeo de YouTube"
+  style="width: 100%; aspect-ratio: 16 / 9; border: 0"
+  loading="lazy"
+  allowfullscreen
+  …
+></iframe>
+```
 
 `coverImage` es opcional y acepta una URL `http(s)` o una ruta absoluta. Normalmente será la URL devuelta por el endpoint de medios. En un `PATCH`, `null` elimina la portada y omitirlo deja la actual. La portada se asocia al artículo y se elimina de R2 y D1 cuando se reemplaza, se quita o se borra el artículo.
 

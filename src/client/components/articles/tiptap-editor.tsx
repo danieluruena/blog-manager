@@ -3,6 +3,7 @@ import { CharacterCount } from "@tiptap/extension-character-count"
 import { Placeholder } from "@tiptap/extension-placeholder"
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react"
 import { articleExtensions } from "@shared/richtext"
+import { normalizeYouTubeVideoId } from "@shared/youtube"
 import {
   AlignCenter,
   AlignJustify,
@@ -22,6 +23,7 @@ import {
   Palette,
   Quote,
   Redo2,
+  SquarePlay,
   Strikethrough,
   Underline,
   Undo2,
@@ -154,6 +156,9 @@ export function TiptapEditor({
   const editorHeight = useEditorHeight()
   const [linkOpen, setLinkOpen] = useState(false)
   const [linkValue, setLinkValue] = useState("")
+  const [youtubeOpen, setYoutubeOpen] = useState(false)
+  const [youtubeValue, setYoutubeValue] = useState("")
+  const [youtubeError, setYoutubeError] = useState<string | null>(null)
 
   onChangeRef.current = onChange
   onUploadImageRef.current = onUploadImage
@@ -338,6 +343,20 @@ export function TiptapEditor({
       },
       handlePaste: (_view, event) => {
         loadFontsFromHtml(event.clipboardData?.getData("text/html"))
+
+        const text = event.clipboardData?.getData("text/plain")?.trim()
+        const videoId = text ? normalizeYouTubeVideoId(text) : null
+
+        if (videoId) {
+          event.preventDefault()
+          editorRef.current
+            ?.chain()
+            .focus()
+            .insertContent({ type: "youtube", attrs: { videoId } })
+            .run()
+          return true
+        }
+
         return handleFiles(event.clipboardData?.files, event)
       },
       handleDrop: (_view, event) => handleFiles(event.dataTransfer?.files, event),
@@ -427,6 +446,24 @@ export function TiptapEditor({
     }
 
     setLinkOpen(false)
+  }
+
+  function openYoutubeDialog() {
+    setYoutubeValue("")
+    setYoutubeError(null)
+    setYoutubeOpen(true)
+  }
+
+  function saveYoutube() {
+    const videoId = normalizeYouTubeVideoId(youtubeValue)
+
+    if (!videoId) {
+      setYoutubeError("Pega un enlace de YouTube, Shorts o youtu.be válido.")
+      return
+    }
+
+    chain()?.insertContent({ type: "youtube", attrs: { videoId } }).run()
+    setYoutubeOpen(false)
   }
 
   return (
@@ -744,6 +781,13 @@ export function TiptapEditor({
             <Video className="size-4" />
           </ToolbarButton>
           <ToolbarButton
+            label="Insertar vídeo de YouTube"
+            disabled={disabled}
+            onClick={openYoutubeDialog}
+          >
+            <SquarePlay className="size-4" />
+          </ToolbarButton>
+          <ToolbarButton
             label="Limpiar formato"
             disabled={disabled}
             onClick={() => chain()?.unsetAllMarks().clearNodes().run()}
@@ -855,6 +899,46 @@ export function TiptapEditor({
               Cancelar
             </Button>
             <Button onClick={saveLink}>Guardar enlace</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={youtubeOpen} onOpenChange={setYoutubeOpen}>
+        <DialogContent className="border-line bg-surface sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Vídeo de YouTube</DialogTitle>
+            <DialogDescription>
+              Pega la URL del vídeo. También puedes pegar el enlace directamente en el editor.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Input
+              value={youtubeValue}
+              onChange={(event) => {
+                setYoutubeValue(event.target.value)
+                setYoutubeError(null)
+              }}
+              placeholder="https://www.youtube.com/watch?v=…"
+              aria-invalid={youtubeError ? true : undefined}
+              autoFocus
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault()
+                  saveYoutube()
+                }
+              }}
+            />
+            {youtubeError ? (
+              <p role="alert" className="text-sm text-danger">
+                {youtubeError}
+              </p>
+            ) : null}
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setYoutubeOpen(false)}>
+              Cancelar
+            </Button>
+            <Button onClick={saveYoutube}>Insertar vídeo</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

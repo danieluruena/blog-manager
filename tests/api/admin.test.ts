@@ -212,6 +212,48 @@ describe("admin API", () => {
     expect(response.status).toBe(400)
   })
 
+  it("acepta un vídeo de YouTube y lo sirve como iframe seguro", async () => {
+    const { adminCookie } = await setupAdmin()
+    const blog = await createTestBlog({ name: "Blog de YouTube" })
+
+    const create = await apiFetch(
+      jsonRequest(`/api/admin/blogs/${blog.id}/articles`, {
+        method: "POST",
+        cookie: adminCookie,
+        body: {
+          title: "Vídeo de YouTube",
+          author: "Admin",
+          bodyJson: JSON.stringify({
+            type: "doc",
+            content: [{ type: "youtube", attrs: { videoId: "dQw4w9WgXcQ", title: "Demo" } }],
+          }),
+        },
+      }),
+    )
+
+    expect(create.status).toBe(201)
+
+    const created = (await create.json()) as { data: { body: string } }
+    expect(created.data.body).toContain('src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"')
+
+    const invalid = await apiFetch(
+      jsonRequest(`/api/admin/blogs/${blog.id}/articles`, {
+        method: "POST",
+        cookie: adminCookie,
+        body: {
+          title: "Vídeo inválido",
+          author: "Admin",
+          bodyJson: JSON.stringify({
+            type: "doc",
+            content: [{ type: "youtube", attrs: { videoId: "https://evil.example/embed/x" } }],
+          }),
+        },
+      }),
+    )
+
+    expect(invalid.status).toBe(400)
+  })
+
   it("gestiona artículos, publica y bloquea el borrado del blog", async () => {
     const { adminCookie } = await setupAdmin()
     const blog = await createTestBlog({ name: "Blog con artículos" })
